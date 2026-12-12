@@ -47,6 +47,17 @@
   <p style="margin:0"><strong>VERDICT: GO, with one hardware prerequisite.</strong> These bulbs are Tuya BK7231T devices with three published cloudcutter profiles. Flashing to OpenBeken and connecting over MQTT discovery to Home Assistant is a well-documented, community-verified path. The only thing not already solved is the <strong>radio</strong>: the flashing host is a Mac, and cloudcutter requires a Linux kernel with a dedicated AP-capable 802.11 adapter. A ~$12 USB WiFi dongle plus a Linux VM closes that gap.</p>
 </div>
 
+<div class="block">
+<p style="margin:0 0 8px"><strong>Five implementation gotchas</strong> — all handled by the bundled scripts, all easy to get wrong:</p>
+<ol style="margin:0">
+<li><strong><code>-o "SYLVANIA Smart"</code> is mandatory.</strong> Cloudcutter's default AP scan regex matches only <code>SmartLife-XXXX</code>; without the override the script scans forever. Verified in <code>tuya-cloudcutter.sh</code> line 77.</li>
+<li><strong>Profiles can be seeded offline.</strong> <code>get_input.py write-profile &lt;slug&gt;</code> prefers local <code>device.json</code>/<code>profile.json</code> and only calls the API when one is missing. All three caches verified <strong>MATCH</strong> against the real tool inside <code>cloudcutter:latest</code>.</li>
+<li><strong>Firmware files are Git LFS objects.</strong> A pointer starts <code>version https://git-lfs</code>; a real Beken image starts <code>55aa55aa</code>. Both bundled images verified <code>55aa55aa</code>.</li>
+<li><strong><code>scheduleHADiscovery</code> only after MQTT connects.</strong> Put it in the pre-reboot backlog or <code>StartupCommand</code> and the schedule is lost. A dedicated <code>discover.sh</code> sends it after the LAN reboot.</li>
+<li><strong>Use the official device template.</strong> <code>config/openbeken-a19ccecwf.json</code> is the exact <code>OpenBekenIOT/webapp</code> <code>devices.json</code> entry: <code>flags: 16782336</code> = bits 10/12/24, pins 7/8/9/24, and the calibrated command string.</li>
+</ol>
+</div>
+
 <h2>1. Device identification</h2>
 <table>
 <thead><tr><th>Field</th><th>Value</th></tr></thead>
@@ -70,6 +81,7 @@
 <tr><td>v1.1.7</td><td><code>…-v1.1.7</code></td><td><span class="tag t-ok">Working</span> reported successful</td></tr>
 </tbody>
 </table>
+<p><strong>AP-override:</strong> pass <code>-o "SYLVANIA Smart"</code> on every cloudcutter invocation for this model. The default scan only matches <code>SmartLife-XXXX</code> SSIDs.</p>
 <p>Cloudcutter <strong>permanently disconnects the bulb from the Tuya/Sylvania cloud</strong>. No stock firmware dump is published, so there is no supported way back. Flash one bulb first and live with it before doing the rest.</p>
 
 <h3>Verified against the live device database</h3>
@@ -85,7 +97,7 @@
 <tr><td><code>rstnum</code></td><td><strong>5</strong></td><td>Reset is <strong>five</strong> power cycles — why the generic 6-toggle sequence fails on this SKU</td></tr>
 </tbody>
 </table>
-<p>Profiles are fetched at runtime, not bundled in the repo, so an internet connection is needed at flash time (verified available).</p>
+<p>Profiles are <em>normally</em> fetched at runtime, but <code>get_input.py</code> prefers a local <code>device-profiles/&lt;slug&gt;/</code> cache. All three profiles are pre-staged in <code>config/profiles/</code> and verified against the real <code>write-profile</code> command — <strong>no internet needed at flash time</strong>.</p>
 
 <h2>3. The radio problem — the one blocker</h2>
 <div class="block">
@@ -111,7 +123,7 @@
   <div class="card"><div class="k">USB WiFi adapter</div><div class="v"><span class="tag t-bad">None attached</span></div></div>
 </div>
 <p>Flashed bulbs land on the home LAN and can reach the broker. <strong>VLAN caveat:</strong> the isolated IoT SSID cannot reach it — either use the main 2.4 GHz SSID and block WAN egress afterwards, or add a firewall rule for IoT → broker:1883.</p>
-<p><strong>Already staged on M5 (verified):</strong> the 10-file bundle at <code>~/cloudcutter/</code>; a <code>--depth 1</code> clone at <code>~/tuya-cloudcutter</code>; the <code>cloudcutter:latest</code> image built in Colima (815 MB); all three profile slugs checked against the live API. Colima's guest mounts the Mac home over <strong>virtiofs</strong>, so path B can use the clone directly without re-cloning. Running <code>preflight.sh</code> inside the Colima guest returned <code>9 OK, 3 warnings, 1 FAIL</code> — the single failure being the missing WiFi phy.</p>
+<p><strong>Already staged on M5 (verified):</strong> the 10-file bundle at <code>~/cloudcutter/</code>; a <code>--depth 1</code> clone at <code>~/tuya-cloudcutter</code>; the <code>cloudcutter:latest</code> image built in Colima (815 MB); all three profile slugs checked against the live API. Colima's guest mounts the Mac home over <strong>virtiofs</strong>, so path B can use the clone directly without re-cloning. Running <code>preflight.sh</code> inside the Colima guest returned <code>9 OK, 3 warnings, 1 FAIL</code> — the single failure being the missing WiFi phy. All three offline profile caches and both firmware binaries were additionally verified with the real upstream tooling.</p>
 
 <h2>5. Recommended firmware + config</h2>
 <table>
@@ -120,12 +132,12 @@
 <tr><td>Target</td><td><strong>OpenBeken 1.18.322</strong> (bundled with cloudcutter)</td><td>Fastest path to a working HA light entity; no ESPHome build needed</td></tr>
 <tr><td>Upgrade</td><td>ESPHome (optional stage 2)</td><td>Real 2500–6500 K range instead of emulated cool white; lower standby</td></tr>
 <tr><td>Pins</td><td>P7=R (ch1), P8=G (ch2), P9=B (ch3), <strong>P24=W (ch5)</strong></td><td>Mixed 4→5 PWM layout — channel 5, not 4</td></tr>
-<tr><td>Flags</td><td>2, 10, 12, <strong>24</strong>, 27 = 1</td><td>24 = emulate cool white with RGB; 27 = auto HA discovery; 12 = remember state</td></tr>
+<tr><td>Flags</td><td><code>16782336</code> = bits <strong>10 + 12 + 24</strong></td><td>Exact official template value: 24 = emulate cool white with RGB, 12 = remember state, 10 = broadcast on MQTT connect. Flags 2 / 27 are optional extras, <em>not</em> in the template.</td></tr>
 <tr><td>Colour range</td><td><code>CTRange 154 370</code> (2700–6500 K)</td><td>Must be set before colour/brightness commands (upstream PR #2231)</td></tr>
 <tr><td>PWM</td><td><code>PWMFrequency 2000</code></td><td>Avoids low-end flicker</td></tr>
 <tr><td>Gamma</td><td><code>led_gammaCtrl cal 1.0 0.7 0.75</code></td><td>Community calibration for this bulb</td></tr>
 <tr><td>Power</td><td><code>PowerSave 1</code></td><td>~0.22 W standby, but slows MQTT ping and <strong>blocks OTA reflashing</strong></td></tr>
-<tr><td>Discovery</td><td><code>scheduleHADiscovery 5</code></td><td>Only counts down once MQTT is connected — set credentials first</td></tr>
+<tr><td>Discovery</td><td><code>./discover.sh &lt;lan-ip&gt;</code></td><td>Send <code>scheduleHADiscovery</code> <strong>after</strong> the LAN reboot; putting it in the startup command loses the schedule</td></tr>
 </tbody>
 </table>
 
@@ -133,8 +145,9 @@
 <ol>
 <li><strong>Prereq:</strong> plug in a USB WiFi dongle; boot the Linux guest; run <code>preflight.sh</code> — it fails loudly if the phy is missing.</li>
 <li><strong>Once:</strong> create a dedicated MQTT user + ACL on the broker; copy <code>config/env.example</code> → <code>.env</code> (0600), fill from Bitwarden; clone and build cloudcutter.</li>
-<li><strong>Per bulb:</strong> force AP mode with the 5-toggle sequence (the generic 6-toggle does <em>not</em> work on this SKU), then <code>flash-bulb.sh v1.0.9 wlan0</code>.</li>
-<li><strong>Per bulb:</strong> join the <code>OpenBK7231T_*</code> AP and run <code>provision-openbeken.sh 192.168.4.1 obk-&lt;name&gt; "&lt;Friendly Name&gt;"</code>.</li>
+<li><strong>Per bulb:</strong> force AP mode — 3× OFF/ON → fast blink, 3× more → slow blink (some units need 4–5 each side; <code>rstnum: 5</code>) — then <code>flash-bulb.sh v1.0.9 wlan0</code>, which adds <code>-o "SYLVANIA Smart"</code> and seeds the offline profile.</li>
+<li><strong>Per bulb:</strong> join the <code>OpenBK7231T_*</code> AP and run <code>provision-openbeken.sh 192.168.4.1 obk-&lt;name&gt; "&lt;Friendly Name&gt;" &lt;lan-ip&gt;</code>.</li>
+<li><strong>Per bulb:</strong> <code>./discover.sh &lt;lan-ip&gt;</code> once MQTT is connected (automatic if the LAN IP was passed above).</li>
 <li><strong>Verify:</strong> <code>verify.sh</code> — retained <code>homeassistant/#</code> discovery configs, HA <code>light.*</code> entities with <code>rgbw</code>, and bulb health.</li>
 <li><strong>Optional:</strong> migrate to ESPHome using <code>config/esphome-a19ccecwf.yaml</code>; run the ESPHome dashboard in Colima (no radio needed there).</li>
 </ol>
@@ -144,8 +157,10 @@
 <thead><tr><th>File</th><th>Role</th></tr></thead>
 <tbody>
 <tr><td><code>preflight.sh</code></td><td>Verifies Linux, <code>iw</code>, Docker/Podman, sudo, AP-capable phy, internet, broker reach, disk, repo</td></tr>
-<tr><td><code>flash-bulb.sh</code></td><td>Wrapper for <code>tuya-cloudcutter.sh -p &lt;profile&gt; -f OpenBK7231T_UG_1.18.322.bin</code>, one bulb per run</td></tr>
-<tr><td><code>provision-openbeken.sh</code></td><td>Three HTTP <code>/cm</code> calls: backlog config → <code>StartupCommand</code> → <code>restart</code>; supports <code>--dry-run</code></td></tr>
+<tr><td><code>flash-bulb.sh</code></td><td>Seeds the offline profile, validates the <code>55aa55aa</code> firmware magic, passes <code>-o "SYLVANIA Smart"</code>, one bulb per run</td></tr>
+<tr><td><code>provision-openbeken.sh</code></td><td>Four HTTP <code>/cm</code> calls: official-template backlog → <code>StartupCommand</code> → <code>restart</code> → post-LAN discovery; supports <code>--dry-run</code></td></tr>
+<tr><td><code>discover.sh</code></td><td>Sends <code>scheduleHADiscovery</code> after MQTT connects</td></tr>
+<tr><td><code>config/profiles/*</code></td><td>Offline device/profile/combined JSON for all three versions (verified MATCH)</td></tr>
 <tr><td><code>mqtt-setup.sh</code></td><td>Creates the broker user + ACL, prints the generated password once</td></tr>
 <tr><td><code>verify.sh</code></td><td>Subscribes to discovery topics, queries HA states, probes bulb IPs</td></tr>
 <tr><td><code>config/*</code></td><td>Reference template, ESPHome YAML, env example</td></tr>
@@ -156,6 +171,9 @@
 <table>
 <thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead>
 <tbody>
+<tr><td>Scan loops forever, never finds an AP</td><td>Default regex only matches <code>SmartLife-XXXX</code></td><td>Add <code>-o "SYLVANIA Smart"</code> (already in the script)</td></tr>
+<tr><td>"Firmware file is not valid"</td><td>Git LFS pointer, not a binary</td><td><code>git lfs pull</code>; the script checks for <code>55aa55aa</code></td></tr>
+<tr><td>No HA entity after reboot</td><td>Discovery sent before MQTT connected</td><td><code>./discover.sh &lt;lan-ip&gt;</code> after the LAN reboot</td></tr>
 <tr><td>Fast blink, never slow blink</td><td>v1.1.4+ refuses AP mode</td><td>When cloudcutter hosts <code>cloudcutterflash</code>, use a phone + SmartLife app to add the bulb to that SSID (pw <code>abcdabcd</code>)</td></tr>
 <tr><td>"Not exploitable" / patched</td><td>Newer Tuya firmware</td><td>UART flash with <code>ltchiptool</code></td></tr>
 <tr><td>Colours wrong or swapped</td><td>Pin/channel map wrong</td><td>Re-apply <code>SetPinRole</code>/<code>SetPinChannel</code>; note ch5 for white</td></tr>
