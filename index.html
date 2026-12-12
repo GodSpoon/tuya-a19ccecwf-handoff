@@ -72,6 +72,21 @@
 </table>
 <p>Cloudcutter <strong>permanently disconnects the bulb from the Tuya/Sylvania cloud</strong>. No stock firmware dump is published, so there is no supported way back. Flash one bulb first and live with it before doing the rest.</p>
 
+<h3>Verified against the live device database</h3>
+<p>All three profile slugs return HTTP 200 from <code>tuya-cloudcutter.github.io/api/devices/&lt;slug&gt;.json</code>. Their <code>device_configuration</code> blocks are identical and independently validate the community template:</p>
+<table>
+<thead><tr><th>Field</th><th>Value</th><th>Confirms</th></tr></thead>
+<tbody>
+<tr><td><code>ap_ssid</code> / <code>key</code></td><td><code>SYLVANIA Smart</code> / <code>key3fscgx7apny5f</code></td><td>Device identity</td></tr>
+<tr><td><code>r_pin</code> / <code>g_pin</code> / <code>b_pin</code> / <code>c_pin</code></td><td>7 / 8 / 9 / 24</td><td>Exact pin map used below</td></tr>
+<tr><td><code>pwmhz</code></td><td>2000</td><td><code>PWMFrequency 2000</code></td></tr>
+<tr><td><code>mix4to5</code></td><td>1</td><td>4 PWM channels emulating 5 — cool white synthesized from RGB (flag 24)</td></tr>
+<tr><td><code>module</code></td><td><code>WB3S</code></td><td>Tuya label; board often reported as WB8P</td></tr>
+<tr><td><code>rstnum</code></td><td><strong>5</strong></td><td>Reset is <strong>five</strong> power cycles — why the generic 6-toggle sequence fails on this SKU</td></tr>
+</tbody>
+</table>
+<p>Profiles are fetched at runtime, not bundled in the repo, so an internet connection is needed at flash time (verified available).</p>
+
 <h2>3. The radio problem — the one blocker</h2>
 <div class="block">
   <p style="margin:0"><strong>Colima alone cannot do this.</strong> Colima 0.10.3 is running on M5 as a Virtualization.framework / aarch64 VM with Docker 29.8.2. It is a good Linux container host, but it gets only <code>virtio-net</code> — no <code>ieee80211</code> phy, no <code>iw dev</code>, no <code>hostapd</code>. <code>tuya-cloudcutter.sh</code> moves a real WiFi phy into a container netns; that cannot be simulated. UTM 4.7.5 <em>is</em> installed and can pass a USB adapter into a real Linux guest.</p>
@@ -96,6 +111,7 @@
   <div class="card"><div class="k">USB WiFi adapter</div><div class="v"><span class="tag t-bad">None attached</span></div></div>
 </div>
 <p>Flashed bulbs land on the home LAN and can reach the broker. <strong>VLAN caveat:</strong> the isolated IoT SSID cannot reach it — either use the main 2.4 GHz SSID and block WAN egress afterwards, or add a firewall rule for IoT → broker:1883.</p>
+<p><strong>Already staged on M5 (verified):</strong> the 10-file bundle at <code>~/cloudcutter/</code>; a <code>--depth 1</code> clone at <code>~/tuya-cloudcutter</code>; the <code>cloudcutter:latest</code> image built in Colima (815 MB); all three profile slugs checked against the live API. Colima's guest mounts the Mac home over <strong>virtiofs</strong>, so path B can use the clone directly without re-cloning. Running <code>preflight.sh</code> inside the Colima guest returned <code>9 OK, 3 warnings, 1 FAIL</code> — the single failure being the missing WiFi phy.</p>
 
 <h2>5. Recommended firmware + config</h2>
 <table>
