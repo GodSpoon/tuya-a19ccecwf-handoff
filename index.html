@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sylvania A19CCECWF → tuya-cloudcutter → Home Assistant</title>
+<style>
+  :root{--bg:#0d1117;--panel:#161b22;--line:#30363d;--fg:#e6edf3;--dim:#9aa7b2;--acc:#58a6ff;--good:#3fb950;--warn:#d29922;--bad:#f85149}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+  .wrap{max-width:1100px;margin:0 auto;padding:48px 32px 80px}
+  h1{font-size:2.1rem;line-height:1.25;margin:0 0 8px;letter-spacing:-.02em}
+  h2{font-size:1.35rem;margin:44px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  h3{font-size:1.05rem;margin:26px 0 8px;color:var(--acc)}
+  p{margin:10px 0}
+  .sub{color:var(--dim);font-size:.95rem;margin:0 0 28px}
+  .verdict{background:linear-gradient(135deg,#12261a,#111b26);border:1px solid #2a4a35;border-left:4px solid var(--good);border-radius:10px;padding:20px 24px;margin:24px 0}
+  .verdict strong{color:var(--good)}
+  .block{background:#1c1410;border:1px solid #4a3417;border-left:4px solid var(--warn);border-radius:10px;padding:18px 22px;margin:22px 0}
+  .block strong{color:var(--warn)}
+  table{width:100%;border-collapse:collapse;margin:14px 0 24px;font-size:.94rem}
+  th,td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--panel);color:var(--dim);font-weight:600;font-size:.82rem;text-transform:uppercase;letter-spacing:.05em}
+  tbody tr:hover{background:#161b22}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:#1c2128;padding:2px 6px;border-radius:4px;color:#79c0ff}
+  pre{background:#010409;border:1px solid var(--line);border-radius:8px;padding:16px;overflow-x:auto;font-size:.86rem;line-height:1.6;color:#c9d1d9}
+  pre code{background:none;padding:0;color:inherit}
+  ul,ol{padding-left:24px}li{margin:6px 0}
+  .tag{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:20px;letter-spacing:.04em;text-transform:uppercase;vertical-align:middle}
+  .t-ok{background:#12331c;color:var(--good)}.t-warn{background:#3a2a0e;color:var(--warn)}.t-bad{background:#3a1416;color:var(--bad)}.t-info{background:#102a44;color:var(--acc)}
+  a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:18px 0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:16px}
+  .card .k{color:var(--dim);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
+  .card .v{font-size:1.05rem;margin-top:5px}
+  footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:var(--dim);font-size:.85rem}
+  .src li{font-size:.88rem;color:var(--dim)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Sylvania SMART+ A19CCECWF → tuya-cloudcutter → Home Assistant</h1>
+<p class="sub">Handoff report for the M5 agent · prepared 2026-12-12 · verdict first</p>
+
+<div class="verdict">
+  <p style="margin:0"><strong>VERDICT: GO, with one hardware prerequisite.</strong> These bulbs are Tuya BK7231T devices with three published cloudcutter profiles. Flashing to OpenBeken and connecting over MQTT discovery to Home Assistant is a well-documented, community-verified path. The only thing not already solved is the <strong>radio</strong>: the flashing host is a Mac, and cloudcutter requires a Linux kernel with a dedicated AP-capable 802.11 adapter. A ~$12 USB WiFi dongle plus a Linux VM closes that gap.</p>
+</div>
+
+<h2>1. Device identification</h2>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Product</td><td>SYLVANIA SMART+ WiFi Full Color A19, model <code>A19CCECWF</code> — 1200 lm, 2700–6500 K + RGB, 9 W, E26</td></tr>
+<tr><td>SKUs</td><td>75663 (1-pack), 75674 (2-pack), 75812 (4-pack)</td></tr>
+<tr><td>Chip / module</td><td>Beken <strong>BK7231T</strong>, Tuya WB8P (Tuya config reports <code>WB3S</code> — normal for this SKU)</td></tr>
+<tr><td>Tuya product ID</td><td><code>1ijupffokexbz0cl</code></td></tr>
+<tr><td>Factory AP SSID</td><td><code>SYLVANIA Smart</code></td></tr>
+<tr><td>Firmware key</td><td><code>key3fscgx7apny5f</code></td></tr>
+<tr><td>Stock app</td><td>SYLVANIA SMART+ WiFi (Tuya/Smart Life-based); cloud-only, no documented local API</td></tr>
+</tbody>
+</table>
+
+<h2>2. Cloudcutter compatibility</h2>
+<table>
+<thead><tr><th>Firmware version</th><th>Profile slug</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>v1.0.9</td><td><code>sylvania-smartplus-a19ccecwf-rgbw-bulb-v1.0.9</code></td><td><span class="tag t-ok">Reliable</span> confirmed exploitable</td></tr>
+<tr><td>v1.1.4</td><td><code>…-v1.1.4</code></td><td><span class="tag t-warn">Mixed</span> some units refuse slow-blink AP mode; use the manual-connect fallback</td></tr>
+<tr><td>v1.1.7</td><td><code>…-v1.1.7</code></td><td><span class="tag t-ok">Working</span> reported successful</td></tr>
+</tbody>
+</table>
+<p>Cloudcutter <strong>permanently disconnects the bulb from the Tuya/Sylvania cloud</strong>. No stock firmware dump is published, so there is no supported way back. Flash one bulb first and live with it before doing the rest.</p>
+
+<h2>3. The radio problem — the one blocker</h2>
+<div class="block">
+  <p style="margin:0"><strong>Colima alone cannot do this.</strong> Colima 0.10.3 is running on M5 as a Virtualization.framework / aarch64 VM with Docker 29.8.2. It is a good Linux container host, but it gets only <code>virtio-net</code> — no <code>ieee80211</code> phy, no <code>iw dev</code>, no <code>hostapd</code>. <code>tuya-cloudcutter.sh</code> moves a real WiFi phy into a container netns; that cannot be simulated. UTM 4.7.5 <em>is</em> installed and can pass a USB adapter into a real Linux guest.</p>
+</div>
+<table>
+<thead><tr><th>Path</th><th>How</th><th>Verdict</th></tr></thead>
+<tbody>
+<tr><td><strong>A. UTM + USB WiFi dongle</strong></td><td>ARM64 Debian 13 VM, USB passthrough, install <code>docker.io iw git</code>, run cloudcutter inside the VM</td><td><span class="tag t-ok">Recommended</span> most reliable</td></tr>
+<tr><td>B. Colima + Lima USB passthrough</td><td>Lima 2.2.1 adds vz USB/IP passthrough; verify <code>limactl shell colima -- iw dev</code> shows the adapter</td><td><span class="tag t-warn">Try first</span> 10-minute experiment; WiFi-class devices not guaranteed</td></tr>
+<tr><td>C. UART / <code>ltchiptool</code></td><td>USB-TTL adapter, flash from macOS directly, no WiFi needed</td><td><span class="tag t-info">Fallback</span> immune to patched firmware, but requires opening each bulb (heat-damage risk reported)</td></tr>
+</tbody>
+</table>
+<p><strong>Dongle guidance:</strong> any 2.4 GHz AP-mode adapter with an in-tree Linux driver — Atheros AR9271 (<code>ath9k_htc</code>), Ralink RT5370/RT5572 (<code>rt2800usb</code>), MT7601U (<code>mt7601u</code>), RTL8188EUS (<code>rtl8xxxu</code>). Avoid RTL88x2bu / RTL8188GU unless you want to build out-of-tree drivers. The guest must show <code>* AP</code> under <code>iw list</code>'s supported interface modes.</p>
+
+<h2>4. Environment facts (verified)</h2>
+<div class="grid">
+  <div class="card"><div class="k">Flashing host</div><div class="v">M5 — MacBook Pro M5 Pro, macOS 27.2.1, 24 GB</div></div>
+  <div class="card"><div class="k">LAN position</div><div class="v">On the home LAN; gateway reachable</div></div>
+  <div class="card"><div class="k">MQTT broker</div><div class="v">mosquitto in an LXC on the Proxmox host — TCP reachable from M5</div></div>
+  <div class="card"><div class="k">Home Assistant</div><div class="v">MQTT integration; default <code>homeassistant</code> discovery prefix</div></div>
+  <div class="card"><div class="k">Runtimes on M5</div><div class="v">Colima 0.10.3, Lima 2.2.1, Docker 29.8.2, UTM 4.7.5</div></div>
+  <div class="card"><div class="k">USB WiFi adapter</div><div class="v"><span class="tag t-bad">None attached</span></div></div>
+</div>
+<p>Flashed bulbs land on the home LAN and can reach the broker. <strong>VLAN caveat:</strong> the isolated IoT SSID cannot reach it — either use the main 2.4 GHz SSID and block WAN egress afterwards, or add a firewall rule for IoT → broker:1883.</p>
+
+<h2>5. Recommended firmware + config</h2>
+<table>
+<thead><tr><th>Item</th><th>Value</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Target</td><td><strong>OpenBeken 1.18.322</strong> (bundled with cloudcutter)</td><td>Fastest path to a working HA light entity; no ESPHome build needed</td></tr>
+<tr><td>Upgrade</td><td>ESPHome (optional stage 2)</td><td>Real 2500–6500 K range instead of emulated cool white; lower standby</td></tr>
+<tr><td>Pins</td><td>P7=R (ch1), P8=G (ch2), P9=B (ch3), <strong>P24=W (ch5)</strong></td><td>Mixed 4→5 PWM layout — channel 5, not 4</td></tr>
+<tr><td>Flags</td><td>2, 10, 12, <strong>24</strong>, 27 = 1</td><td>24 = emulate cool white with RGB; 27 = auto HA discovery; 12 = remember state</td></tr>
+<tr><td>Colour range</td><td><code>CTRange 154 370</code> (2700–6500 K)</td><td>Must be set before colour/brightness commands (upstream PR #2231)</td></tr>
+<tr><td>PWM</td><td><code>PWMFrequency 2000</code></td><td>Avoids low-end flicker</td></tr>
+<tr><td>Gamma</td><td><code>led_gammaCtrl cal 1.0 0.7 0.75</code></td><td>Community calibration for this bulb</td></tr>
+<tr><td>Power</td><td><code>PowerSave 1</code></td><td>~0.22 W standby, but slows MQTT ping and <strong>blocks OTA reflashing</strong></td></tr>
+<tr><td>Discovery</td><td><code>scheduleHADiscovery 5</code></td><td>Only counts down once MQTT is connected — set credentials first</td></tr>
+</tbody>
+</table>
+
+<h2>6. Execution sequence</h2>
+<ol>
+<li><strong>Prereq:</strong> plug in a USB WiFi dongle; boot the Linux guest; run <code>preflight.sh</code> — it fails loudly if the phy is missing.</li>
+<li><strong>Once:</strong> create a dedicated MQTT user + ACL on the broker; copy <code>config/env.example</code> → <code>.env</code> (0600), fill from Bitwarden; clone and build cloudcutter.</li>
+<li><strong>Per bulb:</strong> force AP mode with the 5-toggle sequence (the generic 6-toggle does <em>not</em> work on this SKU), then <code>flash-bulb.sh v1.0.9 wlan0</code>.</li>
+<li><strong>Per bulb:</strong> join the <code>OpenBK7231T_*</code> AP and run <code>provision-openbeken.sh 192.168.4.1 obk-&lt;name&gt; "&lt;Friendly Name&gt;"</code>.</li>
+<li><strong>Verify:</strong> <code>verify.sh</code> — retained <code>homeassistant/#</code> discovery configs, HA <code>light.*</code> entities with <code>rgbw</code>, and bulb health.</li>
+<li><strong>Optional:</strong> migrate to ESPHome using <code>config/esphome-a19ccecwf.yaml</code>; run the ESPHome dashboard in Colima (no radio needed there).</li>
+</ol>
+
+<h3>Bundled scripts</h3>
+<table>
+<thead><tr><th>File</th><th>Role</th></tr></thead>
+<tbody>
+<tr><td><code>preflight.sh</code></td><td>Verifies Linux, <code>iw</code>, Docker/Podman, sudo, AP-capable phy, internet, broker reach, disk, repo</td></tr>
+<tr><td><code>flash-bulb.sh</code></td><td>Wrapper for <code>tuya-cloudcutter.sh -p &lt;profile&gt; -f OpenBK7231T_UG_1.18.322.bin</code>, one bulb per run</td></tr>
+<tr><td><code>provision-openbeken.sh</code></td><td>Three HTTP <code>/cm</code> calls: backlog config → <code>StartupCommand</code> → <code>restart</code>; supports <code>--dry-run</code></td></tr>
+<tr><td><code>mqtt-setup.sh</code></td><td>Creates the broker user + ACL, prints the generated password once</td></tr>
+<tr><td><code>verify.sh</code></td><td>Subscribes to discovery topics, queries HA states, probes bulb IPs</td></tr>
+<tr><td><code>config/*</code></td><td>Reference template, ESPHome YAML, env example</td></tr>
+</tbody>
+</table>
+
+<h2>7. Risks &amp; troubleshooting</h2>
+<table>
+<thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>Fast blink, never slow blink</td><td>v1.1.4+ refuses AP mode</td><td>When cloudcutter hosts <code>cloudcutterflash</code>, use a phone + SmartLife app to add the bulb to that SSID (pw <code>abcdabcd</code>)</td></tr>
+<tr><td>"Not exploitable" / patched</td><td>Newer Tuya firmware</td><td>UART flash with <code>ltchiptool</code></td></tr>
+<tr><td>Colours wrong or swapped</td><td>Pin/channel map wrong</td><td>Re-apply <code>SetPinRole</code>/<code>SetPinChannel</code>; note ch5 for white</td></tr>
+<tr><td>No HA entity</td><td>ACL, discovery prefix, or discovery not triggered</td><td>Check <code>homeassistant/#</code>, re-run <code>scheduleHADiscovery 5</code></td></tr>
+<tr><td>OTA reflash fails</td><td><code>PowerSave 1</code></td><td><code>PowerSave 0</code> first</td></tr>
+<tr><td>Bulb cannot reach broker</td><td>IoT VLAN isolation</td><td>Firewall allow-rule or use the main SSID</td></tr>
+</tbody>
+</table>
+<p><strong>Safety:</strong> mains voltage — power-cycle at the switch, never open an energized bulb. Not for dimmer switches or fully enclosed fixtures. Keep the bulb within ~3 m of the dongle while flashing.</p>
+
+<h2>8. Sources</h2>
+<ul class="src">
+<li><a href="https://github.com/tuya-cloudcutter/tuya-cloudcutter">tuya-cloudcutter</a> — <a href="https://github.com/tuya-cloudcutter/tuya-cloudcutter/blob/main/INSTRUCTIONS.md">INSTRUCTIONS.md</a>, <a href="https://github.com/tuya-cloudcutter/tuya-cloudcutter/blob/main/HOST_SPECIFIC_INSTRUCTIONS.md">host-specific instructions</a>, <a href="https://github.com/tuya-cloudcutter/tuya-cloudcutter/blob/main/custom-firmware/README.md">bundled firmware</a></li>
+<li>Device profiles: <a href="https://github.com/tuya-cloudcutter/tuya-cloudcutter.github.io/blob/master/devices/sylvania-smartplus-a19ccecwf-rgbw-bulb-v1.0.9.json">v1.0.9</a> · <a href="https://github.com/tuya-cloudcutter/tuya-cloudcutter.github.io/blob/master/devices/sylvania-smartplus-a19ccecwf-rgbw-bulb-v1.1.4.json">v1.1.4</a> · <a href="https://github.com/tuya-cloudcutter/tuya-cloudcutter.github.io/blob/master/devices/sylvania-smartplus-a19ccecwf-rgbw-bulb-v1.1.7.json">v1.1.7</a> · <a href="https://tuya-cloudcutter.github.io/">device database</a></li>
+<li><a href="https://www.elektroda.com/rtvforum/topic4034705.html">Elektroda thread — A19CCECWF / BK7231T, pin map, flags, AP-mode sequence</a> · <a href="https://www.elektroda.com/news/news4034705.html">English summary</a></li>
+<li>OpenBeken: <a href="https://github.com/openshwprojects/OpenBK7231T_App/blob/main/docs/commands.md">commands</a> · <a href="https://github.com/openshwprojects/OpenBK7231T_App/blob/main/docs/flags.md">flags</a> · <a href="https://github.com/openshwprojects/OpenBK7231T_App/blob/main/docs/homeAssistant.md">HA discovery</a> · <a href="https://github.com/OpenBekenIOT/webapp/pull/293">device template PR #293</a></li>
+<li><a href="https://github.com/esphome/esphome-docs/pull/5267">ESPHome docs PR #5267</a> (community-tested YAML)</li>
+</ul>
+
+<footer>Prepared by Hermes @ hermes-prod for the M5 agent. Full executable bundle staged at <code>~/cloudcutter/</code> on M5. Internal hostnames/IPs and credentials are intentionally omitted from this public copy — see the on-host HANDOFF.md and .env.</footer>
+</div>
+</body>
+</html>
